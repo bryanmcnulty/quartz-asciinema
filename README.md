@@ -95,7 +95,7 @@ Below are the options available to configure the player. You can pass these glob
 | -------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
 | `cols`               | `number`                                           | Width of the terminal pane in columns.                                      |
 | `rows`               | `number`                                           | Height of the terminal pane in rows.                                        |
-| `autoplay`           | `boolean`                                          | Starts playback automatically when the player loads.                        |
+| `autoplay`           | `boolean`                                          | Plays automatically while the cast is visible; pauses when offscreen.       |
 | `loop`               | `boolean \| number`                                | Enables infinite looping or specifies an exact number of loops.             |
 | `speed`              | `number`                                           | Adjusts playback speed multiplier (e.g., `2` for double speed).             |
 | `idleTimeLimit`      | `number`                                           | Limits long pauses/idle times to a specific duration in seconds.            |
