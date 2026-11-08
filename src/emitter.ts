@@ -17,8 +17,14 @@ export const AsciinemaEmitter: QuartzEmitterPlugin = () => {
       await mkdir(dirPath, { recursive: true });
       await writeFile(scriptPath, asciinemaScript);
       yield scriptPath;
-      await writeFile(stylePath, asciinemaStyle);
+      const theme = ctx.cfg.configuration.theme as
+        { colors?: { darkMode?: { light?: string } } } | undefined;
+      const darkBackground = theme?.colors?.darkMode?.light;
+      const backgroundStyle = darkBackground
+        ? `\n[data-asciinema-cast] .ap-player { --term-color-background: ${darkBackground}; }\n`
+        : "";
+      await writeFile(stylePath, asciinemaStyle + backgroundStyle);
       yield stylePath;
-    }
-  }
-}
+    },
+  };
+};
