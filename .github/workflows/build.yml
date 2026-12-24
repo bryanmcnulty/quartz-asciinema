@@ -1,30 +1,78 @@
-name: "Build dist package"
+name: Build and publish Quartz plugin
 
 on:
   push:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quartz-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: "ubuntu-latest"
-
+    runs-on: ubuntu-latest
     steps:
-      - name: "Checkout"
-        uses: "actions/checkout@v6"
-
-      - name: "Setup node"
-        uses: "actions/setup-node@v6"
+      - uses: actions/checkout@v6
         with:
-          node-version: ">=22"
+          persist-credentials: false
 
-      - name: "Install dependencies & build"
-        run: "npm ci"
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
 
-      - name: "Upload dist"
-        uses: "actions/upload-artifact@v7"
+      # Skip the prepare hook so the build runs exactly once.
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Verify Quartz entry point
+        run: |
+          test -s dist/index.d.ts
+          node --input-type=module <<'NODE'
+          import { AsciinemaEmitter, AsciinemaTransformer } from "./dist/index.js";
+          AsciinemaEmitter();
+          AsciinemaTransformer();
+          NODE
+
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-folder
           path: dist/
-          overwrite: true
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Clear previously published files
+        run: git rm -r --ignore-unmatch -- dist
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist-folder
+          path: dist/
+
+      - name: Publish prebuilt plugin for Quartz Git installs
+        run: |
+          git add -- dist
+          if git diff --cached --quiet -- dist; then
+            echo "The published build is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build Quartz plugin for ${GITHUB_SHA::7}"
+          git push origin HEAD:refs/heads/main
