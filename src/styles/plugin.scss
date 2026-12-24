@@ -18,6 +18,8 @@
   div.ap-wrapper:not(:fullscreen) div.ap-player {
     display: grid;
     grid-template-columns: 100%;
+    // Fill the frame so the flex wrapper cannot center a narrower terminal.
+    width: 100%;
     overflow-x: auto;
 
     // Stack overlays over the terminal, with the controls in the row below.
