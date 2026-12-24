@@ -104,7 +104,7 @@
     "version": "0.1.0",
     "quartzVersion": ">=5.0.0",
     "dependencies": [],
-    "requiresInstall": true,
+    "requiresInstall": false,
     "defaultOrder": 50,
     "defaultEnabled": true,
     "defaultOptions": {},
