@@ -30,6 +30,12 @@ To embed a terminal cast URL, use standard Markdown image syntax:
 ![](/assets/test.cast)
 ```
 
+By default, the player scales the recording to fit the frame width. Set `fit` to `"none"` to keep the terminal text at its original size and scroll horizontally when the recording is wider than the frame. The scrollbar appears when you hover over the player or focus it with the keyboard.
+
+```markdown
+![{"fit": "none"}](/assets/wide.cast)
+```
+
 If you want to bundle short recordings directly inside your page without referencing external assets, you can embed them completely inline using a data: URL with the `application/x-asciicast` content type:
 
 ```markdown

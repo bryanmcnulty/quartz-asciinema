@@ -3,3 +3,38 @@
 .asciinema-player-theme-quartz {
   @extend .asciinema-player-theme-asciinema;
 }
+
+[data-asciinema-cast] {
+  // Don't let a wide terminal set the minimum width of an enclosing article.
+  contain: inline-size;
+  width: 100%;
+  box-sizing: border-box;
+
+  // Keep the scrollbar's space reserved so the cast doesn't jump on hover.
+  &:not(:hover):not(:focus-within) .ap-player {
+    scrollbar-color: transparent transparent;
+  }
+
+  div.ap-wrapper:not(:fullscreen) div.ap-player {
+    display: grid;
+    grid-template-columns: 100%;
+    overflow-x: auto;
+
+    // Stack overlays over the terminal, with the controls in the row below.
+    .ap-term,
+    .ap-overlay {
+      grid-area: 1 / 1;
+    }
+
+    .ap-overlay,
+    div.ap-control-bar {
+      position: sticky;
+      left: 0;
+    }
+
+    .ap-overlay-keystrokes {
+      align-self: end;
+      margin-right: 20px;
+    }
+  }
+}
